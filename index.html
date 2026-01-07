@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Aura Quiz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #ffffff;
+  color: #111;
+}
+
+.container {
+  max-width: 700px;
+  margin: auto;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+}
+
+#question {
+  font-size: 22px;
+  margin-bottom: 15px;
+}
+
+.option {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  font-size: 16px;
+  border: 1px solid #ddd;
+  background: #f9f9f9;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: #eee;
+}
+
+.correct {
+  background: #c8f7c5 !important;
+}
+
+.wrong {
+  background: #f7c5c5 !important;
+}
+
+.info {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+
+.lifelines button {
+  margin: 5px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.lifelines button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+footer {
+  margin-top: 40px;
+  padding-top: 15px;
+  border-top: 1px solid #ddd;
+  font-size: 14px;
+}
+
+.leaderboard {
+  margin-top: 20px;
+  padding: 10px;
+  background: #fafafa;
+  border: 1px solid #ddd;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🌍 Aura World Quiz</h1>
+
+<div class="info">
+  <div>Score: <span id="score">0</span></div>
+  <div>Wrong: <span id="wrong">0</span>/3</div>
+</div>
+
+<div id="question">Loading...</div>
+
+<button class="option" onclick="checkAnswer(1)"></button>
+<button class="option" onclick="checkAnswer(2)"></button>
+<button class="option" onclick="checkAnswer(3)"></button>
+<button class="option" onclick="checkAnswer(4)"></button>
+
+<div class="lifelines">
+  <strong>Lifelines:</strong><br>
+  <button id="life50" onclick="life50()">50-50</button>
+  <button id="lifeSkip" onclick="skipQ()">Skip</button>
+  <button id="lifeHint" onclick="hint()">Hint</button>
+</div>
+
+<div class="leaderboard">
+  <strong>🏆 Daily Top Score</strong>
+  <div id="leader">No winner yet</div>
+</div>
+
+<footer>
+  <p><strong>Aura Vision</strong><br>
+  Aura is building simple, fun, and meaningful experiences that anyone can access — learning through play, curiosity, and challenge.</p>
+
+  <p><strong>Contact Us</strong><br>
+  📧 aura0dr11@gmail.com</p>
+
+  <p>
+    <a href="#">Terms</a> |
+    <a href="#">Privacy Policy</a>
+  </p>
+</footer>
+
+</div>
+
+<script>
+const questions = [
+["Capital of France?","Paris","Rome","Berlin","Madrid"],
+["Largest planet in solar system?","Jupiter","Saturn","Earth","Mars"],
+["Fastest land animal?","Cheetah","Lion","Horse","Tiger"],
+["Tallest mountain in world?","Mount Everest","K2","Kilimanjaro","Fuji"],
+["Deepest ocean?","Pacific","Atlantic","Indian","Arctic"],
+
+["Currency of Japan?","Yen","Dollar","Euro","Won"],
+["Capital of India?","New Delhi","Mumbai","Chennai","Kolkata"],
+["Largest mammal?","Blue Whale","Elephant","Giraffe","Hippo"],
+["Longest river?","Nile","Amazon","Yangtze","Mississippi"],
+["Capital of Australia?","Canberra","Sydney","Melbourne","Perth"],
+
+["Fastest bird?","Peregrine Falcon","Eagle","Hawk","Owl"],
+["Hottest planet?","Venus","Mercury","Mars","Jupiter"],
+["Coldest place on Earth?","Antarctica","Greenland","Siberia","Alaska"],
+["Largest desert?","Sahara","Gobi","Kalahari","Thar"],
+["Capital of Canada?","Ottawa","Toronto","Vancouver","Montreal"],
+
+["Largest country by area?","Russia","Canada","USA","China"],
+["Most spoken language?","Mandarin","English","Spanish","Hindi"],
+["First man on moon?","Neil Armstrong","Buzz Aldrin","Yuri Gagarin","Michael Collins"],
+["Chemical symbol of water?","H2O","O2","CO2","NaCl"],
+["Planet known as Red Planet?","Mars","Venus","Jupiter","Mercury"],
+
+["Capital of Germany?","Berlin","Munich","Frankfurt","Hamburg"],
+["Tallest building?","Burj Khalifa","Shanghai Tower","Taipei 101","Petronas"],
+["Largest island?","Greenland","Madagascar","Borneo","New Guinea"],
+["Capital of Russia?","Moscow","Kazan","Sochi","Kiev"],
+["Longest mountain range?","Andes","Himalayas","Rockies","Alps"],
+
+["Currency of UK?","Pound","Euro","Dollar","Yen"],
+["Largest ocean?","Pacific","Atlantic","Indian","Arctic"],
+["Smallest continent?","Australia","Europe","Antarctica","Africa"],
+["Largest volcano?","Mauna Loa","Etna","Fuji","Vesuvius"],
+["Capital of China?","Beijing","Shanghai","Hong Kong","Guangzhou"],
+
+["Fastest sea animal?","Sailfish","Shark","Dolphin","Tuna"],
+["Largest rainforest?","Amazon","Congo","Sundarbans","Daintree"],
+["Highest waterfall?","Angel Falls","Niagara","Victoria","Iguazu"],
+["Capital of Brazil?","Brasília","Rio","São Paulo","Salvador"],
+["Largest lake?","Caspian Sea","Victoria","Superior","Baikal"],
+
+["First human in space?","Yuri Gagarin","Neil Armstrong","Alan Shepard","Buzz Aldrin"],
+["Most populated country?","China","India","USA","Indonesia"],
+["Capital of Italy?","Rome","Milan","Venice","Naples"],
+["Largest reptile?","Saltwater Crocodile","Komodo Dragon","Anaconda","Alligator"],
+["Longest wall?","Great Wall of China","Berlin Wall","Hadrian Wall","Antonine Wall"],
+
+["Capital of Spain?","Madrid","Barcelona","Seville","Valencia"],
+["Largest bird?","Ostrich","Eagle","Albatross","Condor"],
+["Capital of Japan?","Tokyo","Osaka","Kyoto","Nagoya"],
+["Largest fish?","Whale Shark","Great White","Tuna","Manta Ray"],
+["Most visited country?","France","USA","Spain","China"],
+
+["Capital of South Korea?","Seoul","Busan","Incheon","Daegu"],
+["Largest peninsula?","Arabian","Indian","Iberian","Scandinavian"],
+["Hardest natural substance?","Diamond","Iron","Gold","Quartz"],
+["Capital of Mexico?","Mexico City","Cancun","Tijuana","Monterrey"],
+["Primary colors?","Red Blue Yellow","Green Purple Orange","Black White Gray","Pink Brown Cyan"],
+
+["Largest moon of Saturn?","Titan","Europa","Io","Callisto"],
+["Capital of Egypt?","Cairo","Giza","Alexandria","Luxor"],
+["Largest amphibian?","Chinese Giant Salamander","Frog","Toad","Newt"],
+["Capital of Turkey?","Ankara","Istanbul","Izmir","Antalya"],
+["Metal liquid at room temp?","Mercury","Iron","Gold","Copper"],
+
+["Symbol for Gold?","Au","Ag","Fe","Pb"],
+["Symbol for Iron?","Fe","Ir","Au","Ag"],
+["Largest planet with rings?","Saturn","Jupiter","Neptune","Uranus"],
+["Smallest prime number?","2","1","3","5"],
+["First element in periodic table?","Hydrogen","Helium","Oxygen","Carbon"],
+
+["Capital of Norway?","Oslo","Bergen","Trondheim","Stavanger"],
+["Largest land animal?","Elephant","Rhino","Hippo","Buffalo"],
+["Most populated city?","Tokyo","Delhi","Shanghai","New York"],
+["Largest coral reef?","Great Barrier Reef","Belize Reef","Red Sea Reef","Florida Reef"],
+["Capital of Argentina?","Buenos Aires","Cordoba","Rosario","Mendoza"],
+
+["Distance light travels in year?","Light Year","Kilometer","Astronomical Unit","Parsec"],
+["Largest bear species?","Polar Bear","Grizzly","Kodiak","Black Bear"],
+["Capital of Sweden?","Stockholm","Malmo","Uppsala","Gothenburg"],
+["Largest volcano in solar system?","Olympus Mons","Mauna Loa","Etna","Fuji"],
+["Capital of Thailand?","Bangkok","Phuket","Chiang Mai","Pattaya"],
+
+["National animal of India?","Tiger","Elephant","Lion","Peacock"],
+["Largest land predator?","Polar Bear","Tiger","Lion","Wolf"],
+["Capital of Indonesia?","Jakarta","Bali","Surabaya","Bandung"],
+["Largest penguin?","Emperor Penguin","King Penguin","Gentoo","Adelie"],
+["Capital of Pakistan?","Islamabad","Karachi","Lahore","Peshawar"],
+
+["Most spoken language in India?","Hindi","Bengali","Telugu","Marathi"],
+["Largest hot desert?","Sahara","Arabian","Thar","Kalahari"],
+["Capital of Philippines?","Manila","Cebu","Davao","Quezon"],
+["Largest primate?","Gorilla","Orangutan","Chimpanzee","Baboon"],
+["Capital of Vietnam?","Hanoi","Ho Chi Minh","Da Nang","Hue"],
+
+["Largest landlocked country?","Kazakhstan","Mongolia","Chad","Niger"],
+["Capital of Iran?","Tehran","Mashhad","Isfahan","Shiraz"],
+["Largest turtle?","Leatherback Turtle","Green Turtle","Loggerhead","Hawksbill"],
+["Capital of Greece?","Athens","Sparta","Thessaloniki","Patras"],
+["Most populated African country?","Nigeria","Egypt","Ethiopia","Kenya"],
+
+["Largest island in Indonesia?","Borneo","Sumatra","Java","Sulawesi"],
+["Capital of New Zealand?","Wellington","Auckland","Christchurch","Hamilton"],
+["Largest cat species?","Tiger","Lion","Jaguar","Leopard"],
+["Capital of Colombia?","Bogotá","Medellin","Cali","Cartagena"],
+["Primary gas in atmosphere?","Nitrogen","Oxygen","Carbon Dioxide","Hydrogen"],
+
+["Largest bay?","Bay of Bengal","Hudson Bay","Gulf of Mexico","Bay of Biscay"],
+["First US president?","George Washington","Lincoln","Jefferson","Adams"],
+["Capital of South Africa?","Pretoria","Cape Town","Johannesburg","Durban"],
+["Largest moon in solar system?","Ganymede","Titan","Moon","Io"],
+["Study of life?","Biology","Physics","Chemistry","Geology"]
+
+// 👉 Continue pattern to expand more if needed
+];
+
+
+let qIndex = 0;
+let score = 0;
+let wrong = 0;
+let used50 = false, usedSkip = false, usedHint = false;
+
+const qEl = document.getElementById("question");
+const options = document.querySelectorAll(".option");
+
+function loadQuestion() {
+  const q = questions[qIndex];
+  qEl.innerText = q[0];
+
+  options.forEach((btn, i) => {
+    btn.innerText = q[i+1];
+    btn.className = "option";
+    btn.disabled = false;
+    btn.style.visibility = "visible";
+  });
+}
+
+function checkAnswer(choice) {
+  options.forEach(b => b.disabled = true);
+
+  if (choice === 1) {
+    options[0].classList.add("correct");
+    score++;
+    document.getElementById("score").innerText = score;
+  } else {
+    options[choice-1].classList.add("wrong");
+    options[0].classList.add("correct");
+    wrong++;
+    document.getElementById("wrong").innerText = wrong;
+  }
+
+  setTimeout(nextQuestion, 800);
+}
+
+function nextQuestion() {
+  if (wrong >= 3) {
+    alert("3 wrong answers! Restarting quiz.");
+    resetQuiz();
+    return;
+  }
+
+  qIndex++;
+  if (qIndex >= questions.length) {
+    finishQuiz();
+  } else {
+    loadQuestion();
+  }
+}
+
+function resetQuiz() {
+  qIndex = 0;
+  wrong = 0;
+  score = 0;
+  document.getElementById("score").innerText = score;
+  document.getElementById("wrong").innerText = wrong;
+  loadQuestion();
+}
+
+function finishQuiz() {
+  alert("Quiz completed! Score: " + score);
+  saveLeader();
+  resetQuiz();
+}
+
+/* Lifelines */
+function life50() {
+  if (used50) return;
+  used50 = true;
+  document.getElementById("life50").disabled = true;
+  options[2].style.visibility = "hidden";
+  options[3].style.visibility = "hidden";
+}
+
+function skipQ() {
+  if (usedSkip) return;
+  usedSkip = true;
+  document.getElementById("lifeSkip").disabled = true;
+  nextQuestion();
+}
+
+function hint() {
+  if (usedHint) return;
+  usedHint = true;
+  document.getElementById("lifeHint").disabled = true;
+  alert("Hint: The correct answer is the FIRST option 😉");
+}
+
+/* Leaderboard (local) */
+function saveLeader() {
+  const best = localStorage.getItem("auraBest") || 0;
+  if (score > best) {
+    localStorage.setItem("auraBest", score);
+  }
+  document.getElementById("leader").innerText =
+    "Top Score: " + localStorage.getItem("auraBest");
+}
+
+saveLeader();
+loadQuestion();
+</script>
+
+</body>
+</html>
